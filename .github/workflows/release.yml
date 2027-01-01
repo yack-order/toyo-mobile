@@ -41,6 +41,7 @@ jobs:
         id: version
         run: |
           set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           version=$(awk '/^version:/{split($2,v,"+");print v[1]}' pubspec.yaml)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           build=$((GITHUB_RUN_NUMBER * 100 + GITHUB_RUN_ATTEMPT))
@@ -101,7 +102,9 @@ jobs:
           workload_identity_provider: ${{ vars.PLAY_PROVIDER }}
           service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
           token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
+          export_environment_variables: false
       - name: Upload to Play internal testing
         if: inputs.distribute
         env:
@@ -153,5 +156,6 @@ jobs:
           key="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
           trap 'rm -f "$key"' EXIT
           printf '%s\n' "$ASC_KEY" > "$key"
+          unset ASC_KEY
           xcrun altool --upload-app -f build/ios/ipa/*.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER"
           echo "Uploaded $GITHUB_SHA to App Store Connect. Check TestFlight processing." >> "$GITHUB_STEP_SUMMARY"

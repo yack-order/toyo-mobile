@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Limit this script to the testing track. Check every response before committing the edit.
 : "${PLAY_TOKEN:?}" "${BUILD:?}"
 package=$(sed -n 's/.*applicationId = "\([^"]*\)".*/\1/p' android/app/build.gradle.kts)
 [[ "$package" =~ ^[a-z0-9_.]+$ ]]
 base="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$package/edits"
 play(){
-  curl --silent --show-error --fail-with-body --max-time 240 -H "Authorization: Bearer $PLAY_TOKEN" "$@"
+  curl --silent --show-error --fail --max-time 240 -H "Authorization: Bearer $PLAY_TOKEN" "$@"
 }
 edit=$(play -H 'Content-Type: application/json' -d '{}' "$base" | jq -er .id)
 version=$(play -H 'Content-Type: application/octet-stream' --data-binary @build/app/outputs/bundle/release/app-release.aab \
