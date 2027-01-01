@@ -64,3 +64,45 @@ jobs:
           path: ${{ runner.temp }}/Runner.zip
           if-no-files-found: error
           retention-days: 7
+
+  publish:
+    name: Publish test builds
+    needs: [test, ios]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: toyo-debug-apk
+          path: android
+      - uses: actions/download-artifact@v4
+        with:
+          name: toyo-ios-simulator
+          path: ios
+      - name: Verify downloads and publish a GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="mobile-${GITHUB_RUN_NUMBER}"
+          mv android/app-debug.apk TOYO-Android-debug.apk
+          mv ios/Runner.zip TOYO-iOS-Simulator.zip
+          unzip -tq TOYO-Android-debug.apk
+          unzip -tq TOYO-iOS-Simulator.zip
+          sha256sum TOYO-Android-debug.apk TOYO-iOS-Simulator.zip > SHA256SUMS
+          if gh release view "$tag" --json isDraft --jq .isDraft > draft; then
+            if [[ "$(cat draft)" == false ]]; then
+              echo "This run already published $tag."
+              exit 0
+            fi
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --draft --prerelease \
+              --title "TOYO mobile · Build $GITHUB_RUN_NUMBER" \
+              --notes "Android debug APK for testing on Android phones. The ZIP contains an iOS Simulator app. Physical iPhones require TestFlight. [Build and checks]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          fi
+          gh release upload "$tag" TOYO-Android-debug.apk TOYO-iOS-Simulator.zip SHA256SUMS --clobber
+          gh release edit "$tag" --draft=false --prerelease
