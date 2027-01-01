@@ -2,6 +2,12 @@
 
 Builds run on GitHub-hosted Ubuntu and macOS runners. A maintainer can trigger and inspect a release from a browser. Developer account enrollment, real device tests and store review still involve the owner. Keep signing keys in a password manager or private signing vault, with a secure recovery backup. Never paste a key into a PR or chat.
 
+## Public test builds
+
+On a push to main or a manual run on main, **Mobile checks** publishes both downloads and their checksums together after both jobs pass. The tag `mobile-<run number>` identifies the source commit. A rerun finishes an interrupted draft or skips an existing publication. A fresh manual run creates a new prerelease. Pull requests run checks only.
+
+Keep store credentials, provisioning profiles, signed bundles and private tester data in the restricted store workflow. Public builds use debug signing for Android and the simulator target for iOS.
+
 ## Before signing
 
 1. Confirm that **org.yackorder.toyo** is available in both store accounts, **org.yackorder.toyo** is the login callback scheme, and https://ui.yackorder.org is the intended production service. If identifiers must change, update Kotlin namespace and package, Gradle, Xcode targets, callback registration in both apps and Worker, and the signing profiles before publishing the first build.

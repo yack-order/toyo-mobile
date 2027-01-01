@@ -9,7 +9,7 @@ Pull requests run checks on hosted Linux and macOS runners. Use the release work
 
 ## Try the release
 
-Run **Mobile checks** on GitHub for Android and unsigned iOS builds. From main, download the debug APK or simulator app from the successful run. A simulator zip runs on a simulator. An iPhone needs a signed install through TestFlight. Follow the [release guide](RELEASING.md) for owner settings, hosted signing, private testing and public promotion.
+Download a test build from [GitHub Releases](https://github.com/yack-order/toyo-mobile/releases). Each successful **Mobile checks** run on main publishes a prerelease with the Android debug APK, an iOS Simulator ZIP and SHA256SUMS. A physical iPhone requires TestFlight. Follow the [release guide](RELEASING.md) for signing and store testing.
 
 ## First release
 
