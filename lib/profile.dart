@@ -35,6 +35,7 @@ class _ProfileState extends State<Profile> {
   }
 
   Future<void> save() async {
+    if (saving) return;
     if (name.text.trim().isEmpty) {
       setState(() => error = 'Enter a display name.');
       return;
@@ -100,7 +101,7 @@ class _ProfileState extends State<Profile> {
         const TitleLine('Your account'),
         const SizedBox(height: 12),
         Text(
-          a['user']['email'],
+          a['user']['email'] ?? 'Sign-in email unavailable',
           style: Theme.of(context).textTheme.titleMedium,
         ),
         Text(
@@ -158,7 +159,7 @@ class _ProfileState extends State<Profile> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               FilledButton(
-                onPressed: save,
+                onPressed: saving ? null : save,
                 child: Text(saving ? 'Saving…' : 'Save changes'),
               ),
             ],

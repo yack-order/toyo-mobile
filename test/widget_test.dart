@@ -58,4 +58,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('https://yoto.io/Ab123'), findsOneWidget);
   });
+
+  test(
+    'sends opaque credentials over TLS and preserves input on a failed request',
+    () async {
+      const demo = 'https://yoto.io/Ab123?foo=123&bar=7';
+      final client = MockClient((req) async {
+        expect(req.url.scheme, 'https');
+        expect(req.url.host, host);
+        expect(req.headers['Authorization'], 'Guest mobile-test');
+        expect(req.method, 'POST');
+        expect(req.followRedirects, isFalse);
+        expect(jsonDecode(req.body)['urls'], [demo]);
+        return http.Response('Unavailable', 503);
+      });
+      final service = Toyo(client: client)..guest = 'mobile-test';
+      final payload = Submission(
+        [demo],
+        'note',
+        null,
+      ).body(service.identity, termsVersion: 'v1');
+      await expectLater(
+        service.request('submissions', body: payload),
+        throwsA(isA<Problem>().having((e) => e.status, 'status', 503)),
+      );
+      expect(payload['urls'], [demo]);
+    },
+  );
+
+  test('delegated credit uses the explicit email recipient only', () {
+    const email = 'friend@example.test';
+    final payload = Submission(
+      ['https://yoto.io/Ab123'],
+      '',
+      email,
+    ).body('member');
+    expect(payload['recipient'], {'kind': 'email', 'identifier': email});
+    expect(payload.containsKey('termsVersion'), isFalse);
+    expect(payload.containsKey('email'), isFalse);
+  });
+
+  test('refuses network-path references and off-site account links', () async {
+    for (final path in [
+      '//other.example/profile',
+      'https://other.example/profile',
+      '/\\evil.invalid',
+    ]) {
+      await expectLater(openSite(path), throwsA(isA<Problem>()));
+    }
+  });
 }

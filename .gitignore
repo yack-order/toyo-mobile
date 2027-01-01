@@ -52,3 +52,12 @@ app.*.map.json
 *.iml
 .idea/
 .env
+
+**/*.pfx
+**/key.properties
+**/app-store*.json
+**/AuthKey_*.p8
+**/*.cer
+**/*.csr
+**/*.key
+**/*.pem

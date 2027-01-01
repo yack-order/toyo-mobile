@@ -105,7 +105,7 @@ class _SubmitLinksState extends State<SubmitLinks> {
       notes.clear();
       email.clear();
       delegate = false;
-      if (mounted) showReceipt(response);
+      if (mounted && owner == api.identity) showReceipt(response);
     } catch (e) {
       if (!mounted || owner != api.identity) return;
       if (e is Problem && e.status == 403 && !api.signedIn) {
@@ -157,6 +157,8 @@ class _SubmitLinksState extends State<SubmitLinks> {
           autocorrect: false,
           enableSuggestions: false,
           keyboardType: TextInputType.multiline,
+          smartQuotesType: SmartQuotesType.disabled,
+          smartDashesType: SmartDashesType.disabled,
           decoration: const InputDecoration(
             hintText: 'Paste one URL per line\nhttps://yoto.io/…',
             helperText: 'Up to 50 links • Keep the full URL intact',
@@ -165,6 +167,8 @@ class _SubmitLinksState extends State<SubmitLinks> {
         const SizedBox(height: 14),
         TextField(
           controller: notes,
+          enableSuggestions: false,
+          autocorrect: false,
           enabled: !busy,
           minLines: 1,
           maxLines: 4,

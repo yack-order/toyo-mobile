@@ -89,6 +89,11 @@ class _ToyoAppState extends State<ToyoApp> {
     try {
       await api.reload();
       if (mounted) setState(() => error = null);
+    } on Problem catch (failure) {
+      if (failure.status == 401) {
+        await api.signOut();
+      }
+      if (mounted) setState(() => error = failure.message);
     } catch (e) {
       if (mounted) setState(() => error = describeFailure(e));
     }
@@ -106,6 +111,7 @@ class _ToyoAppState extends State<ToyoApp> {
         await fetchAccount();
       } else {
         await api.signOut();
+        if (mounted) setState(() => tab = 0);
       }
     } on PlatformException catch (e) {
       if (mounted && e.code != 'CANCELED') {

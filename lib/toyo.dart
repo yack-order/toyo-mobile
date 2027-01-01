@@ -57,7 +57,9 @@ class Toyo {
       guest = _random();
       await vault.write(key: 'guest', value: guest);
     }
-    receipt = await vault.read(key: 'receipt:${identity.substring(0, 16)}');
+    receipt = await vault.read(
+      key: 'receipt:${sha256.convert(utf8.encode(identity)).toString()}',
+    );
   }
 
   Future<Data> request(
@@ -77,7 +79,7 @@ class Toyo {
     req.headers['Accept'] = 'application/json';
     if (body != null) {
       req.headers['Content-Type'] = 'application/json';
-      req.body = jsonEncode(body);
+      req.bodyBytes = utf8.encode(jsonEncode(body));
     }
     try {
       final res = await http.Response.fromStream(
@@ -151,11 +153,19 @@ class Toyo {
 
   Future<void> remember(String id) async {
     receipt = id;
-    await vault.write(key: 'receipt:${identity.substring(0, 16)}', value: id);
+    await vault.write(
+      key: 'receipt:${sha256.convert(utf8.encode(identity)).toString()}',
+      value: id,
+    );
   }
 
   Future<void> signOut() async {
-    await request('logout', body: {});
+    try {
+      await request('logout', body: {});
+    } catch (_) {
+      // Expiry or an offline phone must still allow private state to be cleared.
+      // A remote session can be ended under Profile > Security on TOYO.
+    }
     await vault.deleteAll();
     member = null;
     guest = null;
